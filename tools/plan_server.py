@@ -21,6 +21,7 @@
 """
 
 import argparse
+import functools
 import json
 import mimetypes
 import os
@@ -248,19 +249,6 @@ class Handler(SimpleHTTPRequestHandler):
 
         self._json(200, doc, extra={'X-Plan-Rev': str(doc['rev'])})
 
-    # ---- 静态文件
-
-    def translate_path(self, path):
-        # 只在 main/ 下服务。注意：基类那套「会挡 ..」在覆写了这个方法之后就不生效了，
-        # 而且带前导 / 时 normpath 会把根以上的 .. 吃掉、不带前导时不会 ——
-        # 所以这里逐段过滤，把 .. 和空段全丢掉（否则 GET ../../../../etc/passwd 能读到 Web 根外面）。
-        path = path.split('?', 1)[0].split('#', 1)[0]
-        clean = os.path.normpath(path).lstrip('/')
-        clean = '/'.join(p for p in clean.split('/') if p not in ('', '.', '..'))
-        if clean == '':
-            clean = 'index.html'
-        return os.path.join(WEB_DIR, clean)
-
     def end_headers(self):
         # 本地开发，别让浏览器缓存住旧的 js
         if self._path_only() != API_PATH:
@@ -296,10 +284,13 @@ def _lan_ip():
 def _bind(host, port, tries=20):
     """端口被占就往后试。返回 (server, port) 或抛异常。"""
     last = None
+    # SimpleHTTPRequestHandler 自带 URL 路径解析和目录限制；传入静态目录，
+    # 避免在 Windows 上把 URL 的 / 当成本机盘符根目录。
+    handler = functools.partial(Handler, directory=WEB_DIR)
     for i in range(tries):
         p = port + i
         try:
-            srv = ThreadingHTTPServer((host, p), Handler)
+            srv = ThreadingHTTPServer((host, p), handler)
             srv.daemon_threads = True
             return srv, p
         except OSError as e:

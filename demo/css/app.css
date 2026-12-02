@@ -46,6 +46,19 @@ body {
   font:400 var(--fs-body)/1.6 var(--font);
   font-variant-numeric:tabular-nums
 }
+.global-progress {
+  position:fixed;
+  inset:0 0 auto;
+  height:3px;
+  z-index:80;
+  background:var(--border)
+}
+.global-progress span {
+  display:block;
+  height:100%;
+  background:var(--accent);
+  transition:width .22s var(--ease)
+}
 button,input,select,textarea {
   font:inherit;
   color:inherit
@@ -197,72 +210,42 @@ button:disabled {
 .skip-link:focus {
   top:12px
 }
-/* 1440 = sidebar 232 + canvas 1208. Canvas: 2*44 + content 1120.
-   Home: (1120-24)*7/12 + 24 + (1120-24)*5/12. Every row shares the edges. */
 .sidebar {
   position:fixed;
   inset:0 auto 0 0;
-  width:232px;
-  padding:32px 20px 24px;
+  width:56px;
+  padding:16px 8px;
   border-right:1px solid var(--border);
   display:flex;
   flex-direction:column;
   background:var(--ground);
   z-index:20
 }
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-size:22px;
-  font-weight:500;
-  line-height:1.2
-}
-.brand svg {
-  width:30px;
-  height:30px
-}
-.brand-sub {
-  display:block;
-  font-size:12px;
-  color:var(--muted);
-  font-weight:400;
-  margin-top:7px
-}
-.workspace {
-  color:var(--muted);
-  font-size:13px;
-  margin:42px 12px 12px
-}
 .primary-nav {
   display:grid;
-  gap:4px
+  gap:4px;
+  margin-top:0
 }
 .primary-nav a {
   display:flex;
   align-items:center;
-  gap:12px;
-  height:42px;
-  padding:0 12px;
+  justify-content:center;
+  width:40px;
+  height:44px;
+  padding:0;
   border-radius:var(--control-radius)
+}
+.primary-nav a .icon {
+  width:20px;
+  height:20px
 }
 .primary-nav a:hover,.track-nav:hover {
   background:var(--raised)
 }
 .primary-nav a[aria-current],.track-nav[aria-current] {
-  background:transparent;
+  background:var(--active);
   color:var(--text);
   font-weight:500
-}
-.nav-section {
-  margin-top:34px
-}
-.nav-label {
-  display:block;
-  font-size:13px;
-  color:var(--muted);
-  padding:0 12px;
-  margin-bottom:10px
 }
 .track-nav {
   padding:11px 12px;
@@ -425,14 +408,17 @@ button:disabled {
 .plan-map-section-head small {color:var(--muted);font-size:11px;font-weight:400}
 .plan-map-days {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:2px 16px;
+  grid-template-columns:1fr;
+  gap:2px;
   margin-top:6px
 }
+.plan-map-track.math .plan-map-days {padding-left:18px}
+.plan-map-track.main .plan-map-days {padding-right:18px}
 .plan-map-day {
   display:flex;
   align-items:baseline;
   gap:6px;
+  width:100%;
   min-width:0;
   padding:3px 0;
   color:var(--muted);
@@ -440,32 +426,27 @@ button:disabled {
 }
 .plan-map-track.main .plan-map-day {justify-content:flex-end}
 .plan-map-day span {color:var(--faint);font-size:12px;white-space:nowrap}
-.plan-map-day strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.plan-map-day strong {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.plan-map-track.main .plan-map-day strong {text-align:right}
+.plan-map-track.math .plan-map-day strong {text-align:left}
 .plan-map-day.done strong {color:var(--positive)}
 .plan-map-day.active strong {color:var(--text)}
 .plan-map-day.is-current strong {color:var(--accent);font-weight:500}
-.plan-map-day.is-current:before {content:'›';color:var(--accent);font-size:16px;line-height:1}
-.plan-map-track.main .plan-map-day.is-current:before {order:3}
-.sidebar-note {
-  font-size:13px;
-  line-height:1.9;
-  color:var(--muted);
-  margin:36px 12px 0
-}
 .sidebar-bottom {
   margin-top:auto;
-  padding:20px 12px 0;
+  padding:0;
   display:grid;
   gap:4px
 }
-.sidebar-bottom .text-btn {
-  justify-content:space-between
+.sidebar-bottom .icon-btn {
+  width:40px;
+  height:44px
 }
 .mobile-header {
   display:none
 }
 #main {
-  margin-left:232px;
+  margin-left:56px;
   max-width:1600px;
   padding:40px 44px 24px;
   min-height:100vh
@@ -515,11 +496,11 @@ button:disabled {
 }
 .home-grid {
   display:grid;
-  grid-template-columns:7fr 5fr;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--gap)
 }
 .focus-panel {
-  padding:26px 28px 0;
+  padding:26px 28px 28px;
   background:var(--surface);
   border:1px solid var(--border);
   border-radius:var(--radius);
@@ -550,8 +531,20 @@ button:disabled {
 .day-number {
   display:block;
   font-size:13px;
-  color:var(--muted);
-  margin-bottom:8px
+  color:var(--muted)
+}
+.focus-title {
+  margin-top:34px;
+  font-size:26px;
+  line-height:1.35;
+  letter-spacing:-.02em
+}
+.compact-percent {
+  font-size:18px
+}
+.focus-panel>.progress {
+  margin-top:14px;
+  height:4px
 }
 .lesson-heading h3 {
   font-size:26px;
@@ -564,23 +557,6 @@ button:disabled {
   margin-top:12px;
   line-height:1.8;
   max-width:37em
-}
-.lesson-meta {
-  display:flex;
-  flex-wrap:wrap;
-  gap:22px;
-  font-size:13px;
-  color:var(--muted);
-  margin-top:18px
-}
-.lesson-meta>span {
-  display:flex;
-  align-items:center;
-  gap:6px
-}
-.lesson-meta .icon {
-  width:15px;
-  height:15px
 }
 .task-preview {
   display:grid;
@@ -611,7 +587,7 @@ button:disabled {
   display:flex;
   gap:16px;
   align-items:center;
-  margin:22px 0 26px
+  margin:24px 0 0
 }
 .focus-action .primary {
   min-width:148px
@@ -648,10 +624,10 @@ button:disabled {
   padding:0 4px 0 8px
 }
 .overview-panel>.section-head {
-  padding:4px 0 18px
+  padding:4px 0 10px
 }
 .track-progress {
-  padding:14px 0 18px;
+  padding:20px 0 22px;
   border-bottom:1px solid var(--border)
 }
 .track-progress .section-head {
@@ -678,7 +654,7 @@ button:disabled {
 }
 .progress-caption {
   display:flex;
-  justify-content:space-between;
+  justify-content:flex-start;
   font-size:13px;
   color:var(--muted);
   margin-top:10px
@@ -985,7 +961,7 @@ select {
 }
 .course-row {
   display:grid;
-  grid-template-columns:65px minmax(0,1fr) 62px 68px 16px;
+  grid-template-columns:65px minmax(0,1fr) 68px 16px;
   gap:12px;
   padding:16px 8px;
   align-items:center;
@@ -1001,12 +977,9 @@ select {
 .course-row.is-current .course-day {
   color:var(--accent)
 }
-.course-day,.course-time {
+.course-day {
   font-size:13px;
   color:var(--muted)
-}
-.course-time {
-  text-align:right
 }
 .course-row>.icon {
   width:14px;
@@ -1083,6 +1056,74 @@ select {
   grid-template-columns:minmax(0,1fr) 340px;
   gap:36px;
   align-items:start
+}
+.lesson-summary {
+  max-width:780px
+}
+.lesson-summary>section+section {
+  margin-top:34px
+}
+.lesson-summary .goals p {
+  margin-top:14px;
+  font-size:16px;
+  line-height:1.9
+}
+.lesson-article {
+  max-width:880px
+}
+.plan-section {
+  display:grid;
+  grid-template-columns:170px minmax(0,1fr);
+  gap:34px;
+  padding:30px 0;
+  border-top:1px solid var(--border)
+}
+.plan-section h2 {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7
+}
+.plan-copy p,.plan-copy li {
+  font-size:15px;
+  line-height:1.9
+}
+.plan-copy p+p {
+  margin-top:12px
+}
+.plan-copy ul {
+  margin:0;
+  padding:0;
+  list-style:none
+}
+.plan-copy li {
+  position:relative;
+  padding-left:18px
+}
+.plan-copy li:before {
+  content:'·';
+  position:absolute;
+  left:0;
+  color:var(--accent)
+}
+.plan-copy li+li {
+  margin-top:12px
+}
+.plan-purpose .plan-copy p {
+  font-size:18px;
+  line-height:1.8
+}
+.lesson-article .related-section {
+  padding-top:30px
+}
+.day-completion {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding-top:28px;
+  border-top:1px solid var(--border)
+}
+.day-completion .completed-note {
+  margin:0
 }
 .reading-column {
   min-width:0
@@ -1314,7 +1355,7 @@ select {
 }
 .toast {
   position:fixed;
-  left:calc(50% + 116px);
+  left:calc(50% + 28px);
   bottom:24px;
   transform:translate(-50%,12px);
   background:var(--primary);
@@ -1385,7 +1426,7 @@ dialog .small {
     padding-right:56px
   }
   .home-grid,.lower-grid {
-    grid-template-columns:7fr 5fr
+    grid-template-columns:repeat(2,minmax(0,1fr))
   }
   .lesson-layout {
     grid-template-columns:minmax(0,1fr) 380px;
@@ -1397,14 +1438,14 @@ dialog .small {
     padding:32px 28px 24px
   }
   .sidebar {
-    width:210px;
-    padding:28px 14px 22px
+    width:56px;
+    padding:16px 8px
   }
   #main {
-    margin-left:210px
+    margin-left:56px
   }
   .home-grid,.lower-grid {
-    grid-template-columns:6fr 5fr
+    grid-template-columns:repeat(2,minmax(0,1fr))
   }
   .focus-panel {
     padding:22px 22px 0
@@ -1430,7 +1471,7 @@ dialog .small {
   }
   .course-row {
     gap:8px;
-    grid-template-columns:55px minmax(0,1fr) 60px 65px 12px
+    grid-template-columns:55px minmax(0,1fr) 65px 12px
   }
 }
 @media(max-width:1000px) {
@@ -1438,19 +1479,9 @@ dialog .small {
     height:68px;
     display:flex;
     align-items:center;
-    justify-content:space-between;
+    justify-content:flex-end;
     padding:0 28px;
     border-bottom:1px solid var(--border)
-  }
-  .mobile-header .brand {
-    font-size:20px
-  }
-  .mobile-header .brand-sub {
-    display:none
-  }
-  .mobile-header .brand svg {
-    width:26px;
-    height:26px
   }
   .sidebar {
     display:none
@@ -1465,17 +1496,14 @@ dialog .small {
     padding:16px 28px;
     background:var(--ground)
   }
-  .menu-open .sidebar .desktop-brand,.menu-open .sidebar-note,.menu-open .workspace {
-    display:none
-  }
   .menu-open .sidebar-bottom {
-    margin-top:12px
-  }
-  .menu-open .nav-section {
-    margin-top:16px
+    margin-top:12px;
+    justify-items:center
   }
   .menu-open .sidebar .primary-nav {
-    grid-template-columns:1fr 1fr
+    grid-template-columns:1fr 1fr;
+    margin-top:0;
+    justify-items:center
   }
   #main {
     margin-left:0;
@@ -1497,9 +1525,6 @@ dialog .small {
   }
   .course-row {
     grid-template-columns:55px minmax(0,1fr) 65px 12px
-  }
-  .course-time {
-    display:none
   }
 }
 @media(max-width:700px) {
@@ -1547,7 +1572,11 @@ dialog .small {
     grid-template-columns:1fr
   }
   .focus-panel {
-    padding:22px 20px 0
+    padding:22px 20px
+  }
+  .focus-title {
+    margin-top:24px;
+    font-size:24px
   }
   .lesson-heading {
     margin-top:22px
@@ -1558,11 +1587,8 @@ dialog .small {
   .lesson-description {
     font-size:14px
   }
-  .lesson-meta {
-    gap:16px
-  }
   .focus-action {
-    margin:22px 0;
+    margin:22px 0 0;
     gap:12px;
     flex-wrap:nowrap
   }
@@ -1643,6 +1669,21 @@ dialog .small {
   }
   .lesson-page-head p {
     max-width:24em
+  }
+  .plan-section {
+    grid-template-columns:1fr;
+    gap:10px;
+    padding:24px 0
+  }
+  .plan-section h2 {
+    font-size:12px
+  }
+  .plan-copy p,.plan-copy li {
+    font-size:15px;
+    line-height:1.85
+  }
+  .plan-purpose .plan-copy p {
+    font-size:17px
   }
   .meta-dot {
     margin:0 5px
@@ -1804,17 +1845,11 @@ dialog .small {
   .text-btn {
     min-height:40px
   }
-  .nav-label {
-    font-size:13px
-  }
   .track-nav {
     min-height:44px
   }
   .sidebar .primary-nav a {
     height:44px
-  }
-  .sidebar-bottom .text-btn {
-    font-size:13px
   }
   .finish-title {
     font-size:23px
@@ -1834,7 +1869,7 @@ dialog .small {
   .plan-map-track.main .plan-map-sections {margin:11px 0 0 13px;padding:0 0 0 22px;border-left:1px solid var(--border);border-right:0}
   .plan-map-track.main .plan-map-section:before {right:auto;left:-23px}
   .plan-map-track.main .plan-map-day {justify-content:flex-start}
-  .plan-map-track.main .plan-map-day.is-current:before {order:initial}
+  .plan-map-track.main .plan-map-day strong {text-align:left}
 }
 @media(max-width:700px) {
   .outline-page-head .btn .icon {display:none}
